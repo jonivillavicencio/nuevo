@@ -1,0 +1,50 @@
+/**
+ * @jest-environment jsdom
+ */
+
+const { mostrarFrutas, agregarFruta, eliminarFruta, transformarFrutas } = require('./frutas')
+
+describe('Funciones de manejo de frutas', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <ul id="listaFrutas"></ul>
+      <input id="nuevaFruta" />
+      <input id="posicionFruta" />
+      <input id="cantidadFruta" />
+      <div id="resultadoFrutas"></div>
+    `
+    global.frutas = ["banana", "manzana", "pera"]
+    global.alert = jest.fn()
+    global.console.log = jest.fn()
+  })
+
+  test('mostrarFrutas agrega li al ul', () => {
+    mostrarFrutas()
+    const lista = document.getElementById('listaFrutas')
+    expect(lista.children.length).toBe(3)
+    expect(lista.children[0].innerText).toBe('banana')
+  })
+
+  test('agregarFruta agrega una nueva fruta y llama a alert', () => {
+    const input = document.getElementById('nuevaFruta')
+    input.value = 'kiwi'
+    agregarFruta()
+    expect(global.frutas).toContain('kiwi')
+    expect(global.alert).toHaveBeenCalledWith('Nueva fruta agregada: kiwi')
+    const lista = document.getElementById('listaFrutas')
+    expect(lista.children.length).toBe(4)
+  })
+
+  test('eliminarFruta elimina las frutas indicadas', () => {
+    document.getElementById('posicionFruta').value = '1'
+    document.getElementById('cantidadFruta').value = '1'
+    eliminarFruta()
+    expect(global.frutas).toEqual(["banana", "pera"])
+  })
+
+  test('transformarFrutas muestra frutas en mayúscula', () => {
+    transformarFrutas()
+    const resultado = document.getElementById('resultadoFrutas')
+    expect(resultado.innerText).toBe('Frutas en mayuscula: BANANA, MANZANA, PERA')
+  })
+})
